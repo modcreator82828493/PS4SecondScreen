@@ -211,7 +211,7 @@ public class MainActivity extends Activity {
         root.addView(status);
 
         // --- компаньон ---
-        tearawayBtn = button("Tearaway Unfolded: приложение-компаньон", PS_BLUE, new View.OnClickListener() {
+        tearawayBtn = button("Tearaway Unfolded: открыть компаньон", PS_BLUE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 openCompanion();
@@ -360,14 +360,31 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Открывает приложение-компаньон Tearaway Unfolded: сначала поиск в Google Play, иначе в браузере. */
+    /**
+     * Компаньон Tearaway Unfolded — это не отдельное приложение, а экран «Второй экран» (Second Screen)
+     * внутри официального PlayStation App. Поэтому просто запускаем PlayStation App.
+     */
+    private static final String PS_APP_PACKAGE = "com.scee.psxandroid";
+
     private void openCompanion() {
-        Intent play = new Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=Tearaway%20Unfolded&c=apps"));
+        Intent launch = getPackageManager().getLaunchIntentForPackage(PS_APP_PACKAGE);
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(launch);
+                Toast.makeText(this, "Открой в PlayStation App «Второй экран»: там компаньон Tearaway", Toast.LENGTH_LONG).show();
+                return;
+            } catch (ActivityNotFoundException ignored) {
+                // падаем ниже на запасной вариант
+            }
+        }
+        Toast.makeText(this, "Не найден PlayStation App: компаньон Tearaway работает внутри него", Toast.LENGTH_LONG).show();
+        Intent play = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + PS_APP_PACKAGE));
         play.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(play);
         } catch (ActivityNotFoundException e) {
-            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/search?q=Tearaway%20Unfolded&c=apps"));
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + PS_APP_PACKAGE));
             web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try {
                 startActivity(web);
@@ -424,7 +441,7 @@ public class MainActivity extends Activity {
             tearawayBtn.setBackground(round(GREEN, 12));
             tearawayBtn.setTextColor(Color.BLACK);
         } else {
-            tearawayBtn.setText("Tearaway Unfolded: приложение-компаньон");
+            tearawayBtn.setText("Tearaway Unfolded: открыть компаньон");
             tearawayBtn.setBackground(round(PS_BLUE, 12));
             tearawayBtn.setTextColor(Color.WHITE);
         }

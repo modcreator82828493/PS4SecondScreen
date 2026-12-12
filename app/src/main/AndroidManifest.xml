@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
     <queries>
+        <package android:name="com.scee.psxandroid" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="market" />
